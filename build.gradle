@@ -27,11 +27,6 @@ fabricApi {
 		client = true
 		modId = "straw-golem-continuation"
 	}
-	configureTests {
-		createSourceSet = true
-		modId = "straw-golem-continuation-gametest"
-		enableClientGameTests = false
-	}
 }
 
 dependencies {
