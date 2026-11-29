@@ -1,20 +1,20 @@
-name: Build Straw Golem Continuation
+name: Draft Straw Golem release
 
 on:
   push:
-  pull_request:
-  workflow_dispatch:
+    tags:
+      - 'v*'
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build Fabric mod
+  release:
     runs-on: ubuntu-24.04
-
+    permissions:
+      contents: write
     steps:
-      - name: Check out repository
+      - name: Check out tagged revision
         uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -28,12 +28,11 @@ jobs:
           distribution: microsoft
           java-version: '25'
 
-      - name: Build mod
+      - name: Build and test mod
         run: sh ./gradlew build --stacktrace
 
-      - name: Upload mod and sources JARs
-        uses: actions/upload-artifact@v7
-        with:
-          name: straw-golem-continuation
-          path: build/libs/*.jar
-          if-no-files-found: error
+      - name: Create draft release with JARs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create --draft --verify-tag --generate-notes -- "$RELEASE_TAG" build/libs/*.jar
